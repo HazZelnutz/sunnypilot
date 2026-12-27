@@ -11,10 +11,11 @@ from openpilot.common.swaglog import cloudlog
 from openpilot.common.git import get_commit, get_origin, get_branch, get_short_branch, get_commit_date
 
 RELEASE_SP_BRANCHES = ['release-c3', 'release', 'release-tizi', 'release-tici', 'release-tizi-staging', 'release-tici-staging']
+RELEASE_HAZZEL_BRANCHES = ['sp-release-hazzel']
 TESTED_SP_BRANCHES = ['staging-c3', 'staging-c3-new', 'staging']
 MASTER_SP_BRANCHES = ['master']
 RELEASE_BRANCHES = ['release-tizi-staging', 'release-mici-staging', 'release-tizi', 'release-mici', 'nightly']
-TESTED_BRANCHES = RELEASE_BRANCHES + ['devel-staging', 'nightly-dev'] + RELEASE_SP_BRANCHES + TESTED_SP_BRANCHES
+TESTED_BRANCHES = RELEASE_BRANCHES + ['devel-staging', 'nightly-dev'] + RELEASE_SP_BRANCHES + TESTED_SP_BRANCHES + RELEASE_HAZZEL_BRANCHES
 
 CHESTNUT_BRANCHES = {
   "staging": "staging-chestnut",
@@ -118,6 +119,10 @@ class OpenpilotMetadata:
                                           "github.com/sunnyhaibin/openpilot")
 
   @property
+  def hazzel_remote(self) -> bool:
+    return self.git_normalized_origin == "github.com/HazZelnutz/sunnypilot"
+
+  @property
   def git_normalized_origin(self) -> str:
     return self.git_origin \
       .replace("git@", "", 1) \
@@ -142,6 +147,10 @@ class BuildMetadata:
   @property
   def release_sp_channel(self) -> bool:
     return self.channel in RELEASE_SP_BRANCHES
+
+  @property
+  def release_hazzel_channel(self) -> bool:
+    return self.channel in RELEASE_HAZZEL_BRANCHES
 
   @property
   def canonical(self) -> str:
@@ -169,7 +178,7 @@ class BuildMetadata:
       return "staging"
     elif self.master_channel:
       return "master"
-    elif self.release_channel or self.release_sp_channel:
+    elif self.release_channel or self.release_sp_channel or self.release_hazzel_channel:
       return "release"
     else:
       return "feature"
